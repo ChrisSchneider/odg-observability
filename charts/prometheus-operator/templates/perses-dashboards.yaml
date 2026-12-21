@@ -4,9 +4,8 @@
 # "prometheus" datasource (templates/perses.yaml) as provisioning. File name must match the
 # dashboard metadata.name: dashboards/<name>.yaml (perses provisioning reads .yaml and .json,
 # we use yaml for diff-friendliness). The ODG service label in the queries (`exported_service`)
-# is replaced by .Values.odgServiceLabel; k8s-otel-overview is skipped without the telemetry collector.
+# is replaced by .Values.odgServiceLabel.
 {{- range $path, $_ := .Files.Glob "dashboards/*.yaml" }}
-{{- if or $.Values.telemetryCollector.enabled (ne (base $path) "k8s-otel-overview.yaml") }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -18,6 +17,5 @@ metadata:
 data:
   {{ base $path }}: |
 {{ $.Files.Get $path | replace "exported_service" $.Values.odgServiceLabel | indent 4 }}
-{{- end }}
 {{- end }}
 {{- end }}

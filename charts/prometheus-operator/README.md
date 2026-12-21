@@ -68,10 +68,13 @@ prometheus:
   otlp:
     enabled: true                # Prometheus accepts OTLP at /api/v1/otlp/v1/metrics
     allowFromNamespaces: [kyma-system]
-telemetryCollector:
-  enabled: false                 # drops k8s-otel-overview + KubePersistentVolumeClaimUsageHigh (need the collector)
+pvcUsageAlert:
+  enabled: false                 # KubePersistentVolumeClaimUsageHigh needs volume labels only the bundled collector provides
 odgServiceLabel: service         # pushed metrics keep `service`; scraped ones have `exported_service`
 ```
 
 The external stack then has to forward its metrics to Prometheus, e.g. with a Kyma `MetricPipeline` whose OTLP/HTTP output
 points to `http://prometheus-operated.<namespace>.svc:9090` with `path: /api/v1/otlp/v1/metrics`.
+
+The `k8s-otel-overview` dashboard is source-agnostic: it uses the OTel metric names (`k8s_pod_*`, `k8s_deployment_*`), which the Kyma
+runtime input provides as well. Only `k8s_node_condition` ("Nodes Ready" panel) exists solely with the bundled collector.

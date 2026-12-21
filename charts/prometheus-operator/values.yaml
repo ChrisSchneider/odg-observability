@@ -31,10 +31,10 @@ prometheus:
 # the original is renamed); `service` when they are pushed directly via OTLP.
 odgServiceLabel: exported_service
 
-# Set to false when the chart's `telemetry` sibling runs without its OTel collector
-# (telemetry: collector.enabled=false). Drops the dashboard and alert that rely on the
-# collector's kubeletstats / k8s_cluster metrics (k8s-otel-overview, KubePersistentVolumeClaimUsageHigh).
-telemetryCollector:
+# KubePersistentVolumeClaimUsageHigh needs k8s_volume_* metrics labelled with k8s_volume_type and the PVC name,
+# which only the kubeletstats receiver of the telemetry chart's bundled collector provides (the Kyma runtime
+# input, for example, omits these labels). Set to false without the bundled collector.
+pvcUsageAlert:
   enabled: true
 
 prometheus-config-reloader:

@@ -74,7 +74,7 @@ spec:
             summary: Pod container waiting longer than 1 hour.
             description: 'pod/{{ "{{" }} $labels.pod {{ "}}" }} in namespace {{ "{{" }} $labels.namespace {{ "}}" }} on container {{ "{{" }} $labels.container {{ "}}" }} has been in waiting state for longer than 1 hour. (reason: "{{ "{{" }} $labels.reason {{ "}}" }}")'
 
-{{- if .Values.telemetryCollector.enabled }}
+{{- if .Values.pvcUsageAlert.enabled }}
     - name: kubernetes-volumes
       rules:
         - alert: KubePersistentVolumeClaimUsageHigh
