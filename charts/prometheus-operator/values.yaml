@@ -27,6 +27,13 @@ alertmanager:
     apiURL: https://slack.com/api/chat.postMessage
     channel: ~
     token: ~
+    # Use an existing Secret (in the release namespace) instead of rendering one from `apiURL` / `token`,
+    # so the token doesn't have to pass through Helm values (and the release history). The Secret must hold
+    # the Slack API URL and the bot token under the keys below; `apiURL` and `token` above are then ignored.
+    existingSecret:
+      name: ~
+      apiURLKey: apiURL
+      tokenKey: token
     title: |-
       [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}
     text: |-

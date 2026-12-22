@@ -44,3 +44,29 @@ consumes an optional flat `image.repository` + `image.tag` and falls back to the
 registry/name/version assembly otherwise), and extends `values.schema.json` with the new
 keys. It exits non-zero if upstream's template changed shape, so bumps can't silently
 skip it.
+
+## Alertmanager: Slack notifications
+
+`alertmanager.enabled=true` and `alertmanager.slack.enabled=true` route all alerts to a Slack channel via `chat.postMessage` with a bot token
+(scope `chat:write`). The credentials come from one of:
+
+- values `alertmanager.slack.apiURL` / `alertmanager.slack.token`: the chart renders the Secret `alertmanager-slack` (the token passes through
+  Helm values and the release history), or
+- an existing Secret in the release namespace, e.g. from an external secret operator or created out of band:
+
+  ```yaml
+  alertmanager:
+    enabled: true
+    slack:
+      enabled: true
+      channel: "#odg-alerts"
+      existingSecret:
+        name: my-slack-credentials   # keys below must exist in it
+        apiURLKey: apiURL            # default
+        tokenKey: token              # default
+  ```
+
+  ```sh
+  kubectl -n <ns> create secret generic my-slack-credentials \
+    --from-literal=apiURL=https://slack.com/api/chat.postMessage --from-literal=token=xoxb-...
+  ```
