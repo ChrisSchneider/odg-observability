@@ -78,3 +78,29 @@ points to `http://prometheus-operated.<namespace>.svc:9090` with `path: /api/v1/
 
 The `k8s-otel-overview` dashboard is source-agnostic: it uses the OTel metric names (`k8s_pod_*`, `k8s_deployment_*`), which the Kyma
 runtime input provides as well. Only `k8s_node_condition` ("Nodes Ready" panel) exists solely with the bundled collector.
+
+## Alertmanager: Slack notifications
+
+`alertmanager.enabled=true` and `alertmanager.slack.enabled=true` route all alerts to a Slack channel via `chat.postMessage` with a bot token
+(scope `chat:write`). The credentials come from one of:
+
+- values `alertmanager.slack.apiURL` / `alertmanager.slack.token`: the chart renders the Secret `alertmanager-slack` (the token passes through
+  Helm values and the release history), or
+- an existing Secret in the release namespace, e.g. from an external secret operator or created out of band:
+
+  ```yaml
+  alertmanager:
+    enabled: true
+    slack:
+      enabled: true
+      channel: "#odg-alerts"
+      existingSecret:
+        name: my-slack-credentials   # keys below must exist in it
+        apiURLKey: apiURL            # default
+        tokenKey: token              # default
+  ```
+
+  ```sh
+  kubectl -n <ns> create secret generic my-slack-credentials \
+    --from-literal=apiURL=https://slack.com/api/chat.postMessage --from-literal=token=xoxb-...
+  ```
