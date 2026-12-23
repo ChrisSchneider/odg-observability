@@ -8,9 +8,11 @@
 # The job name differs from the one the former ScrapeConfig CR produced (`scrapeConfig/<namespace>/kubelet-cadvisor`) on purpose:
 # during an upgrade both exist for a moment, and Prometheus rejects a config with duplicate job names and crash-loops.
 #
-# TLS: the kubelet serving certificate on Gardener shoots is not signed by the cluster CA (no kubelet-serving CSRs are
-# issued), so the ServiceAccount ca.crt cannot verify it and `insecure_skip_verify` has to stay. The exposure is limited to
-# the node's kubelet port: the egress NetworkPolicy of the Prometheus pods only allows TCP/10250 to the nodes.
+# TLS: the kubelet serving certificates on Gardener shoots are issued by a separate CA (`CN=ca-kubelet`), not by the cluster
+# CA (`CN=ca`) that the ServiceAccount ca.crt contains. Checked on pre-prod: a TLS handshake against each node's :10250 fails
+# with "unable to get local issuer certificate" against that ca.crt. Verification would need the kubelet CA mounted into
+# Prometheus, so `insecure_skip_verify` stays for now. The exposure is limited to the node's kubelet port: the egress
+# NetworkPolicy of the Prometheus pods only allows TCP/10250 to the nodes.
 apiVersion: v1
 kind: Secret
 metadata:

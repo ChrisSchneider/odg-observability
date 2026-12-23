@@ -118,4 +118,5 @@ for each component. Prometheus, Alertmanager and Perses have no authentication, 
 `kubectl port-forward` goes through the kubelet and is not affected by NetworkPolicies, so it keeps working for operators.
 
 Prometheus scrapes kubelet cAdvisor with its own projected ServiceAccount token (`templates/scrapeconfigs.yaml`). The kubelet certificate
-is not verified (`insecure_skip_verify`) because Gardener kubelet serving certificates are not signed by the cluster CA.
+is not verified (`insecure_skip_verify`): Gardener kubelet serving certificates are issued by a separate CA (`ca-kubelet`), which is not part of
+the ServiceAccount `ca.crt` (the cluster CA). Verifying them would require mounting the kubelet CA into Prometheus.
