@@ -196,8 +196,10 @@ perses-app:
       # can only appear at this cadence (or on pod restart). 1m keeps first-boot UX usable.
       interval: 1m
     security:
+      # Perses has no authentication here, so the UI is read-only: dashboards come from provisioning (templates/perses-dashboards.yaml)
+      # and cannot be edited or deleted by whoever reaches port 8080.
       enable_auth: false
-      readonly: false
+      readonly: true
   resources:
     # memory: dashboards, cached provisioning + file-DB state in memory
     # cpu: dashboard queries proxy Prometheus, so requests matter; no limits so it can burst
