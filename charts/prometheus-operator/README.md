@@ -111,7 +111,7 @@ The release namespace gets a namespace-wide default-deny NetworkPolicy (`network
 for each component. Prometheus, Alertmanager and Perses have no authentication, so the policies are the access control:
 
 - Alertmanager (`:9093`) only accepts traffic from Prometheus. Its API takes silences without authentication.
-- Perses (`:8080`) has no in-cluster client and runs read-only (`perses-app.config.security.readonly`). Add namespaces that need to reach
+- Perses (`:8080`) only accepts Prometheus (its `/metrics` scrape) and runs read-only (`perses-app.config.security.readonly`). Add namespaces that need to reach
   it to `networkPolicy.persesAllowFromNamespaces`.
 - Prometheus (`:9090`) accepts Perses, itself and the namespaces in `prometheus.otlp.allowFromNamespaces`.
 

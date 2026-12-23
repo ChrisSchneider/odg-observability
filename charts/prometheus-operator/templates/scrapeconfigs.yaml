@@ -5,6 +5,9 @@
 # Secret. A raw job can read the pod's own projected ServiceAccount token from file, which is short-lived and rotated by
 # the kubelet. This Secret therefore holds scrape configuration only, no credentials.
 #
+# The job name differs from the one the former ScrapeConfig CR produced (`scrapeConfig/<namespace>/kubelet-cadvisor`) on purpose:
+# during an upgrade both exist for a moment, and Prometheus rejects a config with duplicate job names and crash-loops.
+#
 # TLS: the kubelet serving certificate on Gardener shoots is not signed by the cluster CA (no kubelet-serving CSRs are
 # issued), so the ServiceAccount ca.crt cannot verify it and `insecure_skip_verify` has to stay. The exposure is limited to
 # the node's kubelet port: the egress NetworkPolicy of the Prometheus pods only allows TCP/10250 to the nodes.
@@ -18,7 +21,7 @@ metadata:
 type: Opaque
 stringData:
   scrape-configs.yaml: |
-    - job_name: scrapeConfig/{{ .Release.Namespace }}/kubelet-cadvisor
+    - job_name: kubelet-cadvisor
       scheme: https
       metrics_path: /metrics/cadvisor
       scrape_interval: {{ default "30s" .Values.scrapeInterval }}

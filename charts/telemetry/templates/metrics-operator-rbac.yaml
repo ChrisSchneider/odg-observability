@@ -43,17 +43,9 @@ metadata:
   labels:
     {{- include "telemetry.labels" . | nindent 4 }}
 rules:
-  # its own API
+  # its own API group, including DataSink and the (re)mote/federated cluster access kinds the controllers watch
   - apiGroups: ["metrics.open-control-plane.io"]
-    resources:
-      - metrics
-      - metrics/status
-      - managedmetrics
-      - managedmetrics/status
-      - federatedmetrics
-      - federatedmetrics/status
-      - federatedmanagedmetrics
-      - federatedmanagedmetrics/status
+    resources: ["*"]
     verbs: ["*"]
   - apiGroups: ["events.k8s.io"]
     resources: ["events"]

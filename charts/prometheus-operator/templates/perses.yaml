@@ -46,6 +46,8 @@ spec:
     - Egress
   egress:
     {{- include "netpol.egress.dns" . | nindent 4 }}
+    # the provisioning sidecar watches the dashboard ConfigMaps
+    {{- include "netpol.egress.apiserver" . | nindent 4 }}
     # the Prometheus datasource
     - to:
         - podSelector:
@@ -67,8 +69,16 @@ spec:
       app.kubernetes.io/name: perses-app
   policyTypes:
     - Ingress
-  # No in-cluster client by default (the UI is reached with `kubectl port-forward`); Perses has no authentication.
+  # Perses has no authentication, so its only in-cluster client is Prometheus (it scrapes /metrics, see the perses ServiceMonitor).
+  # The UI is reached with `kubectl port-forward`; more namespaces can be allowed with networkPolicy.persesAllowFromNamespaces.
   ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 8080
     {{- range .Values.networkPolicy.persesAllowFromNamespaces }}
     - from:
         - namespaceSelector:
