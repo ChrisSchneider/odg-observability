@@ -1,6 +1,15 @@
 {{- if .Values.alertmanager.enabled }}
 {{- $name := "alertmanager" }}
 
+# Alertmanager only receives alerts and posts them to Slack, it never talks to the Kubernetes API. A dedicated
+# ServiceAccount without a mounted token keeps it off the namespace's `default` ServiceAccount.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+automountServiceAccountToken: false
+---
 apiVersion: monitoring.coreos.com/v1
 kind: Alertmanager
 metadata:
@@ -9,6 +18,8 @@ metadata:
   labels:
     app: {{ $name }}
 spec:
+  serviceAccountName: {{ $name }}
+  automountServiceAccountToken: false
   image: {{ include "image" .Values.alertmanager.image }}
   # The operator parses spec.version as semver, so it gets the plain version (`v0.34.0@sha256:…` -> `v0.34.0`);
   # spec.image above keeps the full digest-pinned reference.
