@@ -310,6 +310,10 @@ metrics-operator:
         - ALL
     seccompProfile:
       type: RuntimeDefault
+  # merged with the subchart's defaults (memory request 1Gi, limit 2Gi); upstream has no CPU request
+  resources:
+    requests:
+      cpu: 50m
   metrics:
     service:
       enabled: true
