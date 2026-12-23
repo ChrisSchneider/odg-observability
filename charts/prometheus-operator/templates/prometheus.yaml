@@ -26,6 +26,9 @@ spec:
   serviceMonitorSelector:
     matchLabels:
       app: {{ $podName }}
+  additionalScrapeConfigs:
+    name: prometheus-additional-scrape-configs
+    key: scrape-configs.yaml
   scrapeConfigSelector:
     matchLabels:
       app: {{ $podName }}
