@@ -72,7 +72,8 @@ spec:
   policyTypes:
     - Egress
   egress:
-    - {}  # Allows all egress traffic to any destination and port
+    {{- include "netpol.egress.dns" . | nindent 4 }}
+    {{- include "netpol.egress.apiserver" . | nindent 4 }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -86,7 +87,8 @@ spec:
   policyTypes:
     - Egress
   egress:
-    - {}  # Allows all egress traffic (Kubernetes API server access required)
+    {{- include "netpol.egress.dns" . | nindent 4 }}
+    {{- include "netpol.egress.apiserver" . | nindent 4 }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

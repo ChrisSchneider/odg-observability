@@ -44,6 +44,14 @@ prometheus-config-reloader:
 
 scrapeInterval: 15s
 
+networkPolicy:
+  # Namespace-wide default-deny (ingress and egress). Every component gets its own allow rules, see the NetworkPolicies in
+  # templates/. Without it, pods that no policy selects stay open.
+  defaultDeny: true
+  # Namespaces whose pods may reach the Perses UI (:8080). Empty: no in-cluster access, use `kubectl port-forward`
+  # (it bypasses NetworkPolicies).
+  persesAllowFromNamespaces: []
+
 alertmanager:
   enabled: false
   image:
