@@ -2,7 +2,7 @@
 # OTel naming (k8s_pod_*, k8s_deployment_*, ...). Source-agnostic: either the bundled collectors
 # of the telemetry chart (otelMetrics.enabled=true, scraped on :8889) or an external OTel stack
 # pushing the same metrics via OTLP (e.g. the Kyma Telemetry runtime input). Without the bundled
-# collector there is no k8s_node_condition, so the "Nodes Ready" panel stays empty.
+# collector there is no k8s_node_condition, so the "Nodes Ready" panel shows "No data".
 kind: Dashboard
 metadata:
   name: k8s-otel-overview
@@ -52,7 +52,9 @@ spec:
                 # k8scluster encodes state as the VALUE (1=true, 0=false, -1=unknown),
                 # not as a `status` label like kube-state-metrics does. Cluster-state
                 # metrics come from the k8s_cluster receiver (single replica, no duplicate series).
-                query: sum(k8s_node_condition{condition="Ready"} > 0) or vector(0)
+                # No `or vector(0)` fallback: without the bundled collector the metric does not
+                # exist, and a 0 would read as "no node is ready" instead of "no data".
+                query: sum(k8s_node_condition{condition="Ready"} > 0)
     pod_cpu_util:
       kind: Panel
       spec:
