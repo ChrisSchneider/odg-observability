@@ -321,8 +321,7 @@ metrics-operator:
       annotations:
         prometheus.io/scrape: "true"
   rbac:
-    create: true
-    # The operator itself ships rules for its own CRDs + core reads. Extra rules
-    # for the *target* resources of Metric CRs are appended by this chart in
-    # templates/metrics-operator-rbac.yaml (backlogitems rule when a Metric CR
-    # targets them).
+    # false: the subchart hardcodes a ClusterRole with `*/*` get/list/watch (which includes Secrets) and `*` on CRDs.
+    # This chart ships a least-privilege ClusterRole instead (templates/metrics-operator-rbac.yaml). A DataSink that
+    # authenticates with a Secret needs an explicit Role for that Secret.
+    create: false
